@@ -1,0 +1,31 @@
+# Discord/Krisp files are licensed to Discord, not to us. Never commit them.
+*.kef
+*.dll
+discord_media*.exe
+dekrisp-engine.exe
+
+# Research captures contain account details (phone, email, Discord ID) and Discord's crash-reporting key.
+research/capture/
+research/engine/
+research/backup/
+research/decoded-*.txt
+research/helper-msg-*.bin
+research/device_prefs.backup.json
+research/phoenix-*.txt
+research/oop-*results.txt
+research/relay/target/
+
+# Build output
+target/
+research/icons/
+app/assets/icons/*.svg
+research/webjs/
+research/vad/
+research/webjs2/
+app/assets/app-icon.*
+dist/
+research/DeKrisp-older.msi
+
+# Local research workspace (captures, screenshots and logs contain account details) and the working log.
+research/
+LOG.md

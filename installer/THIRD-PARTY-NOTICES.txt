@@ -1,0 +1,14 @@
+DeKrisp third-party notices
+===========================
+
+Inter font (Copyright The Inter Project Authors, https://github.com/rsms/inter)
+Embedded in dekrisp.exe. Licensed under the SIL Open Font License, Version 1.1.
+The full licence text is in app/assets/fonts/Inter-LICENSE.txt in the source repository.
+
+Icons
+The microphone, home, settings, info, panel and chevron icons shown in the app are Discord's own
+artwork. They are not covered by any licence granted by this project.
+
+Not included, and not affiliated
+Discord and Krisp are trademarks of their owners. Their software is not part of this installer.
+VB-Cable is a product of VB-Audio Software and is installed separately by the user.

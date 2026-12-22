@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DeKrisp installer (unsigned). Per-user: installs to %LOCALAPPDATA%\Programs\DeKrisp, no admin prompt.
+
+  It does NOT contain Discord's or Krisp's files (DeKrisp copies them from the user's own Discord Phoenix on first
+  run) and it does NOT contain VB-Cable (the app links to vb-audio.com if it is missing).
+
+  Build with installer\build-msi.ps1, which passes Version, BuildDir and AssetsDir.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="DeKrisp"
+           Manufacturer="DeKrisp"
+           Version="$(Version)"
+           UpgradeCode="6F1D2A64-3B7E-4C58-9A21-5D0E8B7C41F3"
+           Scope="perUser"
+           Compressed="yes">
+
+    <!-- AllowSameVersionUpgrades: a rebuild with the same version number still replaces the installed one. -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of DeKrisp is already installed." AllowSameVersionUpgrades="yes" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(AssetsDir)\app-icon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="Discord's voice processing as a virtual microphone. Not affiliated with Discord or Krisp." />
+
+    <!-- Close a running DeKrisp (and its audio engine) before files are replaced or removed. -->
+    <CustomAction Id="StopDeKrisp"
+                  Directory="SystemFolder"
+                  ExeCommand="[SystemFolder]taskkill.exe /F /IM dekrisp.exe /IM dekrisp-engine.exe"
+                  Execute="immediate"
+                  Return="ignore" />
+    <!-- On uninstall, remove the "Start with Windows" entry the app may have written. -->
+    <CustomAction Id="RemoveAutostart"
+                  Directory="INSTALLFOLDER"
+                  ExeCommand="[INSTALLFOLDER]dekrisp.exe --remove-autostart"
+                  Execute="immediate"
+                  Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="StopDeKrisp" Before="InstallValidate" />
+      <Custom Action="RemoveAutostart" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <Feature Id="Main" Title="DeKrisp" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="IconFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\license.rtf" />
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="DeKrisp">
+          <Directory Id="IconsFolder" Name="icons" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExe" Guid="*">
+        <File Id="dekrisp.exe" Source="$(BuildDir)\dekrisp.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="AppIconPng" Guid="*">
+        <File Source="$(AssetsDir)\app-icon.png" KeyPath="yes" />
+      </Component>
+      <Component Id="Notices" Guid="*">
+        <File Source="$(InstallerDir)\THIRD-PARTY-NOTICES.txt" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Discord's UI icons (read at runtime; the app still runs without them, just without icons). -->
+    <ComponentGroup Id="IconFiles" Directory="IconsFolder">
+      <Files Include="$(AssetsDir)\icons\*.svg" />
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="DeKrispShortcut"
+                Name="DeKrisp"
+                Description="Discord's voice processing as a virtual microphone"
+                Target="[INSTALLFOLDER]dekrisp.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon.ico" />
+      <RegistryValue Root="HKCU" Key="Software\DeKrisp" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
